@@ -40,6 +40,8 @@ class _MyHomePageState extends State<MyHomePage> {
   List<Forecast> _forecasts = [];
   Location? _location;
 
+  final TextEditingController _locationController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
@@ -59,6 +61,20 @@ class _MyHomePageState extends State<MyHomePage> {
     });
   }
 
+  Future<void> _updateLocation() async {
+    final String input = _locationController.text.trim();
+    if (input.isEmpty) return;
+
+    Location location = await getLocationFromString(input);
+    List<Forecast> forecasts =
+        await getForecastsByLocation(location.latitude, location.longitude);
+
+    setState(() {
+      _location = location;
+      _forecasts = forecasts;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -71,12 +87,32 @@ class _MyHomePageState extends State<MyHomePage> {
             width: 500,
             child: Column(
               children: [
-                Text(_location != null ? "${_location?.city}, ${_location?.state} ${_location?.zip}" : "No Location..."),
-                Row(children: _forecasts.map((forecast)=> ForecastWidget(forecast: forecast)).toList()),
+                TextField(
+                  controller: _locationController,
+                  decoration: const InputDecoration(
+                    labelText: "Enter a location",
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ElevatedButton(
+                  onPressed: _updateLocation,
+                  child: const Text("Get Forecast"),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  _location != null
+                  ? "${_location!.city}, ${_location!.state} ${_location!.zip}"
+                  : "No Location...",
+                ),
+                Row(
+                  children: _forecasts
+                    .map((forecast) =>
+                    ForecastWidget(forecast: forecast))
+                    .toList(),
+                ),
               ],
             ),
           ),
-      
     );
   }
 }
