@@ -21,38 +21,49 @@ class Forecast {
     required this.detailedForecast,
     required this.isDaytime,
   });
+
+  factory Forecast.fromJson(Map<String, dynamic> json) {
+    return Forecast(
+      temperature: json['temperature'] ?? 0,
+      windSpeed: json['windSpeed'] ?? '',
+      windDirection: json['windDirection'] ?? '',
+      name: json['name'] ?? '',
+      shortForecast: json['shortForecast'] ?? '',
+      detailedForecast: json['detailedForecast'] ?? '',
+      isDaytime: json['isDaytime'] ?? true,
+    );
+  }
 }
 
 // TODO create this function
 Future<List<Forecast>> getForecastsByLocation(double lat, double long) async {
-  String forecastUrl = "https://api.weather.gov/points/$lat,$long";
-  http.Response forecastResponse = await http.get(Uri.parse(forecastUrl));
-  final Map<String, dynamic> forecastJson = jsonDecode(forecastResponse.body);
-  // return should actually be the forecasts
+  try { // get url
+    final pointUrl = "https://api.weather.gov/points/$lat,$long";
+    final pointResponse = await http.get(Uri.parse(pointUrl));
 
-  http.Response forecastDetailResponse =
-      await http.get(Uri.parse(forecastJson["properties"]["forecast"]));
-  final Map<String, dynamic> forecastDetailJson =
-      jsonDecode(forecastDetailResponse.body);
+    if (pointResponse.statusCode != 200) {
+      throw Exception('Failed to get point info');
+    }
 
-  List<Forecast> forecasts = [];
+    final pointJson = jsonDecode(pointResponse.body) as Map<String, dynamic>;
+    final forecastUrl = pointJson['properties']['forecast'] as String;
 
-  List<dynamic> periods =
-      forecastDetailJson["properties"]["periods"];
+    final forecastResponse = await http.get(Uri.parse(forecastUrl)); // fetch forecast details
 
-  for (int i = 0; i < periods.length; i++) {
-    Map<String, dynamic> f = periods[i];
-    forecasts.add(
-      Forecast(
-          temperature: f["temperature"],
-          windSpeed: f['windSpeed'],
-          windDirection: f["windDirection"],
-          name: f["name"],
-          shortForecast: f["shortForecast"],
-          detailedForecast: f["detailedForecast"],
-          isDaytime: f["isDaytime"])
-      );
+    if (forecastResponse.statusCode != 200) {
+      throw Exception('Failed to get forecast data');
+    }
+
+    final forecastJson =
+        jsonDecode(forecastResponse.body) as Map<String, dynamic>;
+    final periods = forecastJson['properties']['periods'] as List<dynamic>;
+
+    final forecasts = // convert to forecast obj
+        periods.map((period) => Forecast.fromJson(period)).toList();
+
+    return forecasts;
+  } catch (e) {
+    print('Error fetching forecasts: $e');
+    return [];
   }
-
-  return forecasts;
-}
+}gi
