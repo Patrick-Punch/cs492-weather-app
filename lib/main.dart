@@ -21,7 +21,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'CS492',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color.fromARGB(255, 38, 101, 152)),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF266598)),
         useMaterial3: true,
       ),
       home: const MyHomePage(title: 'CS492'),
@@ -87,6 +87,8 @@ class _MyHomePageState extends State<MyHomePage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 CounterButton(counterFunction: _incrementCounter),
+                ElevatedButton(
+                  onPressed: _incrementCounter, child: const Text("+")), // ElevatedButton
                 ElevatedButton(
                     onPressed: _decrementCounter, child: const Text("-")),
                 ElevatedButton(
